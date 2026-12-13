@@ -1,0 +1,12 @@
+{
+  "name": "@matstream/webgl",
+  "version": "0.0.0",
+  "description": "MatStream for plain WebGL: ads, session pool and attention telemetry.",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EzeSuarez/matstream-webgl.git"
+  }
+}
