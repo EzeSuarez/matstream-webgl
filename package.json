@@ -1,9 +1,30 @@
 {
   "name": "@matstream/webgl",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "MatStream for plain WebGL: ads, session pool and attention telemetry.",
   "private": true,
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  },
   "license": "UNLICENSED",
   "repository": {
     "type": "git",

@@ -1,0 +1,20 @@
+# @matstream/webgl
+
+> Engine-agnostic TypeScript core for MatStream spatial media in WebGL/WebGPU apps: ad delivery, session pool, crop-to-fit UV math, responsive billboard layout detection, media loader, and attention telemetry.
+
+## Quickstart for AI Agents
+- Install: `@matstream/webgl` (ESM + TypeScript declarations in `dist/`)
+- Free public network fill needs zero API keys: `new MatStreamClient()`
+- Keyed studio zones: `new MatStreamClient({ projectId, apiKey })`
+- Session pool: `new SessionAdPool(client, { poolSize: 4, refreshIntervalMs: 60_000 })`
+- Surface crop-to-fit (Unreal/PCW style): `computeCropFitUV(mediaW, mediaH, "VIDEO_16X9" | "BANNER_4X1" | "SQUARE_1X1" | aspectNumber)`
+- Dynamic billboard layout (SRO Web style): `detectAdLayout(mediaW, mediaH)` -> `"landscape" | "portrait" | "square"` with `DEFAULT_BILLBOARD_LAYOUTS`
+- Attention telemetry: `new AttentionTracker({ zoneId, maxDistance, minDot })`, call `.sample(dt, { cameraPos, cameraForward, targetPos, isOccluded })`, flush every 30s with `.flush(meta)` -> `client.postEvent(event)`
+- QR rule: `shouldShowQR(ad, "toggle" | "any-link")`
+
+## Key Docs
+- `AGENTS.md` — Agent rules, build/test commands, module map
+- `docs/api-contract.md` — Full HTTP delivery & telemetry specification
+- `ROADMAP.md` — Implementation status & open decisions
+- `.agent/skills/integrate-matstream/SKILL.md` — Step-by-step integration skill
+- `examples/webgl-quad/index.html` — Minimal plain-WebGL example

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MatStream WebGL Quad Example</title>
+  <style>
+    html, body { margin: 0; background: #0a0a0a; color: #e2e8f0; font-family: system-ui, sans-serif; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    #hud { position: fixed; top: 12px; left: 12px; font-size: 12px; background: rgba(0,0,0,.65); padding: 8px 12px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div id="hud">MatStream WebGL — loading public network ad…</div>
+  <canvas id="gl"></canvas>
+  <script type="module">
+    // Build first (`npm run build`), then serve the repo root over HTTP.
+    import { MatStreamClient, computeCropFitUV, loadAdMedia } from "../../dist/index.js";
+
+    const hud = document.getElementById("hud");
+    const canvas = document.getElementById("gl");
+    const gl = canvas.getContext("webgl");
+
+    const vs = `attribute vec2 aPos; varying vec2 vUv;
+      void main() { vUv = aPos * 0.5 + 0.5; vUv.y = 1.0 - vUv.y; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+    const fs = `precision mediump float; varying vec2 vUv; uniform sampler2D uTex;
+      uniform vec2 uScale; uniform vec2 uOffset;
+      void main() { gl_FragColor = texture2D(uTex, vUv * uScale + uOffset); }`;
+
+    const compile = (type, src) => {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s;
+    };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "aPos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+
+    const client = new MatStreamClient();
+    const ad = await client.fetchAd();
+    if (!ad) {
+      hud.textContent = "No ad returned.";
+    } else {
+      const media = await loadAdMedia(ad.mediaUrl);
+      hud.textContent = `Campaign ${ad.id} (${media.kind} ${media.width}x${media.height})`;
+      const render = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        const uv = computeCropFitUV(media.width, media.height, canvas.width / canvas.height);
+        gl.uniform2f(gl.getUniformLocation(prog, "uScale"), uv.uScale, uv.vScale);
+        gl.uniform2f(gl.getUniformLocation(prog, "uOffset"), uv.uOffset, uv.vOffset);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, media.element);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        requestAnimationFrame(render);
+      };
+      render();
+    }
+  </script>
+</body>
+</html>
